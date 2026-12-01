@@ -1,0 +1,357 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>737 Perf SIM</title>
+<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="737 Perf"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#21232a">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(9px,1.9vw,22px)}
+@media(orientation:landscape){html{font-size:clamp(9px,min(1.3vw,2vh),22px)}}
+body{background:#000;color:#c3d0d6;font-family:-apple-system,Inter,Arial,sans-serif;font-weight:600;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:#21232a;display:flex;align-items:center;justify-content:center;position:relative;padding:1rem;color:#fff;font-size:1.25rem;border-bottom:1px solid #3a3d46;border-radius:1.4rem 1.4rem 0 0}
+header div{position:absolute;right:1rem;display:flex;gap:1rem}
+header button{background:none;font-size:1.9rem;padding:0;color:#fff}
+#prof{background:#292c35;padding:.5rem 1.6rem;color:#fff;font-size:1.4rem}#prof small{font-size:.95rem;color:#c3d0d6;margin-right:.6rem}
+#tools{background:#21232a;display:flex;gap:.8rem;padding:.6rem .8rem;overflow-x:auto}
+button,input,select,textarea{font:inherit;border:0;border-radius:.3rem;background:#40434e;color:#fff;cursor:pointer}
+#tools button{flex:1;max-width:11rem;padding:.55rem .3rem;font-size:.95rem;white-space:nowrap}
+main{flex:1;overflow:auto;background:#1c1d22}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;padding:.8rem 1rem 1.4rem;align-items:start}
+@media(orientation:landscape){.form{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.25fr)}}
+.col{display:flex;flex-direction:column;gap:1.3rem}
+.f{display:flex;align-items:center;gap:.7rem;font-size:1.35rem}
+.f>span{width:5.2rem;text-align:right;flex:none}.f.r>span{text-align:left;width:3.6rem}
+.f input,.f select{flex:1;min-width:0;height:2.5rem;padding:0 .8rem;font-size:1.35rem;color:#fff}
+.f.r input,.f.r select{text-align:right;text-align-last:right}
+.f :disabled{background:#2a2c33;color:#7e8791}
+.f.w>span{width:auto}
+#bar{background:#21232a;display:flex;justify-content:flex-end;gap:.8rem;padding:.8rem 1.5rem}
+#bar button{padding:.5rem 1.5rem;font-size:1.15rem}
+nav{background:#21232a;display:flex;gap:.8rem;padding:.7rem 1.2rem;border-radius:0 0 1.4rem 1.4rem}
+nav button{padding:.7rem 1.2rem;font-size:.95rem}nav button:nth-child(2){margin-left:auto}nav button.on{background:#007ac9}
+#out,#wb{padding:0 1rem 1rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.5rem;margin-top:.6rem}
+.c{background:#292c35;border-radius:.4rem;padding:.5rem .7rem;font-size:.8rem}.c b{display:block;font-size:1.5rem;color:#fff}
+.msg{padding:.6rem .8rem;border-radius:.4rem;margin-top:.8rem;background:#1f5c38;color:#fff}.bad{background:#8a2530}
+.sim{background:#6b4e00;color:#fff;text-align:center;font-size:.75rem;padding:.25rem}
+dialog{margin:auto;background:#292c35;color:#fff;border:0;border-radius:.6rem;padding:1rem;width:min(34rem,94vw);max-height:90dvh;font-size:1rem}
+dialog label{display:block;margin:.6rem 0}dialog input,dialog select,dialog textarea{width:100%;padding:.5rem}dialog button{padding:.5rem 1rem;margin:.5rem .5rem 0 0}
+dialog::backdrop{background:#000a}
+.wbg{display:grid;grid-template-columns:1fr;gap:1rem}@media(orientation:landscape){.wbg{grid-template-columns:1fr 1fr}}
+.wbg .f>span{width:9rem;font-size:1rem}.wbg .col{gap:.5rem;padding-top:.8rem}
+svg{width:100%;max-height:60vh;background:#15161a;border-radius:.5rem;margin-top:.8rem}svg text{fill:#c3d0d6;font-size:11px}
+.col{min-width:0}.f.w input{width:100%}.f.w>span{min-width:8.5rem}
+select,input[list]{appearance:none;-webkit-appearance:none;background:#40434e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 1h12L6 8z' fill='%23c3d0d6'/%3E%3C/svg%3E") no-repeat right .8rem center}
+.f.r select{background-position:left .8rem center}input[list]::-webkit-calendar-picker-indicator{opacity:0}
+.f :disabled{background:#2a2c33}
+.f input,.f select{color:#17c877}.f select.empty{color:#c3d0d6}.f input::placeholder{color:#8b949d}
+.fw{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}.fw>input,.fw>select{width:100%;flex:none}
+.fw small{position:absolute;top:100%;left:.2rem;font-size:.8rem;line-height:1.2rem;white-space:nowrap;color:#c3d0d6}
+.ga{background:#000;border-top:1px solid #3a3d46;min-height:11rem;padding:.8rem 1rem;font-size:1.1rem;color:#fff;font-weight:400}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:1.1rem}.tg input{appearance:none;-webkit-appearance:none;width:3.4rem;height:1.8rem;border-radius:1rem;background:#40434e;position:relative}
+.tg input:checked{background:#17c877}.tg input:after{content:"";position:absolute;width:1.5rem;height:1.5rem;border-radius:50%;background:#fff;top:.15rem;left:.15rem}.tg input:checked:after{left:1.75rem}
+.rh{background:#000;display:flex;flex-wrap:wrap;gap:.3rem 2rem;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid #444;font-size:1.3rem;margin-top:.4rem}.rh b{color:#fff}
+svg.rwy{background:#000;margin-top:0}svg.rwy text{font-size:16px}
+#pad{width:19rem;margin:auto 1rem 5rem auto;font-size:1.2rem}#pad output{display:block;background:#15161a;color:#17c877;padding:.6rem;text-align:right;min-height:2.8rem;font-size:1.5rem;border-radius:.3rem}
+#pad .k{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-top:.5rem}#pad .k button{margin:0;padding:.8rem 0;font-size:1.4rem;touch-action:manipulation}#pad #pok{background:#007ac9;grid-column:span 3}
+
+#pad{position:fixed;inset:auto;margin:0;width:17rem;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:.7rem;border-radius:1.3rem;border:1px solid #ffffff26;background:#2c2f38d9;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 20px 50px #000b}
+#pad[open]{animation:pop .34s cubic-bezier(.2,1.4,.4,1)}#pad.out{animation:popout .15s ease-in forwards}#pad::backdrop{background:#0003}
+#pad h4{font-size:.75rem;letter-spacing:.12em;color:#8e99a4;margin:0 .2rem .4rem}
+#pad output{display:block;border-radius:.8rem;font-family:"SF Mono",ui-monospace,Menlo,monospace}
+#pad .k button{border-radius:.9rem;background:#ffffff1c;padding:.6rem 0;font-weight:500}#pad #pok{background:#0a84ff;font-weight:700}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes popout{to{opacity:0;transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+#pad{width:272px;font-size:18px}#pad h4{font-size:12px}#pad output{font-size:24px;min-height:48px;padding:8px 12px}#pad .k{gap:6px}#pad .k button{font-size:22px;padding:11px 0}
+
+:root{--u:min(calc(100vw/2127),calc(100dvh/1596))}
+@media(orientation:portrait){:root{--u:calc(100vw/1596)}}
+body{--g:#16c976}main{background:#000}
+header{height:calc(131*var(--u));padding:0;font-size:calc(38*var(--u));flex:none}header button{font-size:calc(62*var(--u))}header div{right:calc(55*var(--u))}
+#prof{padding:0 calc(50*var(--u));height:calc(68*var(--u));display:flex;align-items:center;font-size:calc(42*var(--u));flex:none}#prof small{font-size:calc(30*var(--u));margin-right:calc(18*var(--u))}
+#tools{height:calc(92*var(--u));padding:calc(17*var(--u)) calc(24*var(--u));gap:calc(25*var(--u));flex:none}#tools button{flex:0 1 calc(237*var(--u));padding:0;font-size:calc(30*var(--u))}
+@media(orientation:portrait){#tools button{flex:1}}
+.form{background:#1c1d22;gap:0;padding:calc(24*var(--u)) 0;grid-template-columns:calc(631*var(--u)) calc(619*var(--u)) minmax(0,1fr)}
+.col{gap:calc(37.5*var(--u))}
+.form .f{height:calc(63*var(--u));font-size:calc(42*var(--u));gap:calc(22*var(--u))}
+.form .f>span{width:calc(173*var(--u))}.form .f.r>span{width:calc(130*var(--u))}
+.form .f input,.form .f select{height:calc(63*var(--u));font-size:calc(46*var(--u));padding:0 calc(22*var(--u));color:var(--g);border-radius:calc(8*var(--u))}
+.form .f select.empty{color:#c3d0d6}.form .f input::placeholder{color:#a9b6bd}.form .f :disabled::placeholder{color:#7e8791}
+.form select,.form input[list]{background-size:calc(20*var(--u)) auto}
+.fw small{font-size:calc(30*var(--u));line-height:calc(36*var(--u));font-weight:400}
+.col:nth-child(1) .fw{flex:0 0 calc(436*var(--u))}
+.col:nth-child(2){padding-left:calc(57*var(--u))}.col:nth-child(2) .fw{flex:0 0 calc(394*var(--u))}
+.blank{height:calc(63*var(--u));flex:none}
+#bar{height:calc(91*var(--u));padding:0 calc(50*var(--u));align-items:center;justify-content:flex-end}
+#bar button{font-size:calc(38*var(--u));padding:calc(7*var(--u)) calc(26*var(--u))}
+.nff{margin-right:auto;font-size:calc(36*var(--u));color:#fff}
+.side{display:flex;flex-direction:column;margin:calc(-24*var(--u)) 0;min-width:0}
+.side .wts{display:flex;flex-direction:column;gap:calc(37.5*var(--u));padding-top:calc(32*var(--u))}
+.side .f>span,.side .f.w>span{white-space:nowrap;width:calc(292*var(--u));min-width:0;text-align:right;flex:none}.side .f .fw{flex:0 0 calc(319*var(--u))}
+.side #bar{margin-top:auto;flex:none}
+.ga{border-radius:0;font-size:calc(42*var(--u));line-height:1.2;padding:calc(18*var(--u)) calc(44*var(--u));height:calc(350*var(--u));min-height:0;overflow:hidden}
+.side .ga{position:absolute;left:0;right:0;top:calc(229*var(--u))}
+.side{position:relative;height:calc(735*var(--u))}
+.tg{background:#21232a;font-size:calc(42*var(--u));padding:0 calc(42*var(--u)) 0 calc(18*var(--u));height:calc(157*var(--u));padding-top:calc(60*var(--u))}
+.tg b{font-size:calc(36*var(--u));color:#fff}.tg span{margin-left:auto;font-weight:400}
+.tg input{width:calc(105*var(--u));height:calc(64*var(--u));border-radius:calc(32*var(--u));margin-left:calc(12*var(--u))}.tg input:after{width:calc(56*var(--u));height:calc(56*var(--u));top:calc(4*var(--u));left:calc(4*var(--u))}.tg input:checked:after{left:calc(45*var(--u))}
+nav{height:calc(91*var(--u));padding:calc(16*var(--u)) calc(37*var(--u));gap:calc(22*var(--u));flex:none}nav button{padding:0;width:calc(323*var(--u));font-size:calc(30*var(--u))}nav button:nth-child(4){width:calc(388*var(--u))}
+@media(orientation:portrait){
+ nav button,nav button:nth-child(4){width:auto;padding:0 calc(22*var(--u))}
+ .form{grid-template-columns:calc(790*var(--u)) minmax(0,1fr)}.col{gap:calc(45*var(--u))}
+ .form .f,.form .f input,.form .f select,.blank{height:calc(70*var(--u))}
+ .form .f>span{width:calc(238*var(--u))}.col:nth-child(1) .fw{flex-basis:calc(505*var(--u))}
+ .col:nth-child(2){padding-left:calc(38*var(--u))}.col:nth-child(2) .fw{flex-basis:calc(526*var(--u))}
+ .form .f.w>span{width:auto;min-width:calc(290*var(--u))}.col .f.w .fw{flex-basis:calc(320*var(--u))}
+}
+#out{padding:0}#out>.cards,#out>p{margin-left:1rem;margin-right:1rem}#out>.msg{margin:.5rem 1rem}
+#bar[hidden]{display:none}.f input:focus:not(:focus-visible){outline:0}.f input[data-num]{outline:0}
+svg.rwy{display:block;width:100%;max-height:none;margin:0;border-radius:0;background:#000;font-weight:400}svg.rwy text{fill:#c3d0d6}
+.ga{position:relative}.side .ga{position:absolute}.calc2{position:absolute;right:calc(40*var(--u));bottom:calc(30*var(--u));font-size:calc(40*var(--u));padding:calc(14*var(--u)) calc(34*var(--u));background:#007ac9}
+@media(orientation:portrait){.ga{height:calc(350*var(--u))}}
+</style></head><body>
+<header><span id="title"></span><div><button id="menu" aria-label="Menú">☰</button><button id="gear" aria-label="Ajustes">⚙︎</button></div></header>
+<div id="prof"><small>PROFILE</small><span id="pname"></span></div>
+<div id="tools"></div>
+<main><div id="page"></div><div id="bar"><b class="nff">NOT FOR/FLIGHT</b><button id="clear">Clear</button><button id="calc">Calculate</button></div><div id="out"></div></main>
+<nav></nav><dialog id="dlg"></dialog><dialog id="pad"></dialog>
+<script>
+"use strict";
+const AC={
+"737-800":{mtow:79015,mlw:66360,mzfw:62732,dow:41700,pax:189,fuel:20890,rtg:{"26K":26,"24K":24,"22K":22}},
+"737 MAX 8200":{mtow:82190,mlw:69308,mzfw:65952,dow:45300,pax:197,fuel:20730,rtg:{"27K":27.3,"26K":26.4,"24K":24.4}}};
+// ICAO|IATA|nombre|elev ft|pistas ident/ident:metros  (lista inicial SIN VERIFICAR)
+const SEED=`EDDM|MUC|Munich|1487|08L/26R:4000,08R/26L:4000
+LEMD|MAD|Madrid Barajas|1998|14L/32R:3500,14R/32L:4100,18L/36R:3500,18R/36L:4350
+LEBL|BCN|Barcelona|14|06L/24R:3352,06R/24L:2660,02/20:2528
+LEMG|AGP|Malaga|53|13/31:3200,12/30:2750
+LEPA|PMI|Palma|27|06L/24R:3270,06R/24L:3000
+LEAL|ALC|Alicante|142|10/28:3000
+LEVC|VLC|Valencia|240|12/30:3215
+LEZL|SVQ|Sevilla|112|09/27:3360
+LEIB|IBZ|Ibiza|24|06/24:2800
+LPPT|LIS|Lisboa|374|02/20:3705
+LPPR|OPO|Porto|228|17/35:3480
+EGSS|STN|London Stansted|348|04/22:3048
+EGKK|LGW|London Gatwick|202|08R/26L:3316
+EIDW|DUB|Dublin|242|10L/28R:3110,10R/28L:2637
+EBCI|CRL|Charleroi|614|06/24:3200
+EHAM|AMS|Amsterdam|-11|18R/36L:3800,06/24:3500,09/27:3453,18L/36R:3400,18C/36C:3300
+LFPG|CDG|Paris CDG|392|08L/26R:4215,09R/27L:4200,08R/26L:2700,09L/27R:2700
+EDDB|BER|Berlin|157|07L/25R:3600,07R/25L:4000
+EDDF|FRA|Frankfurt|364|07C/25C:4000,07R/25L:4000,18/36:4000,07L/25R:2800
+LIME|BGY|Bergamo|782|10/28:2937
+LIRA|CIA|Roma Ciampino|427|15/33:2207
+LIRF|FCO|Roma Fiumicino|13|16L/34R:3900,16R/34L:3900,07/25:3307
+LOWW|VIE|Wien|600|11/29:3500,16/34:3600
+EPWA|WAW|Warszawa|362|11/29:2800,15/33:3690
+LKPR|PRG|Praha|1247|06/24:3715,12/30:3250
+LHBP|BUD|Budapest|495|13L/31R:3707,13R/31L:3010
+LGAV|ATH|Athens|308|03L/21R:3800,03R/21L:4000`;
+function seed(){return SEED.split("\n").map(l=>{const[i,a,n,e,r]=l.split("|");const rw=[];r.split(",").forEach(p=>{const[ids,len]=p.split(":");ids.split("/").forEach(id=>rw.push({id,len:+len,hdg:parseInt(id)*10,elev:+e,slope:0}))});return{icao:i,iata:a,name:n,elev:+e,rw,src:"lista inicial sin verificar"}})}
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let cfg=get("cfg",{ac:"737-800",profile:"FLYBOEING",paxkg:84,bagkg:15}),custom=get("custom",[]),imported=[],DB=new Map,st=get("st",{}),tab="tko",last="";
+function index(){DB=new Map;[...seed(),...imported,...custom].forEach(a=>DB.set(a.icao,a))}
+function idb(val){return new Promise(res=>{try{const o=indexedDB.open("perf",1);o.onupgradeneeded=()=>o.result.createObjectStore("s");o.onerror=()=>res(null);o.onsuccess=()=>{const s=o.result.transaction("s",val?"readwrite":"readonly").objectStore("s"),q=val?s.put(val,"a"):s.get("a");q.onsuccess=()=>res(val?true:q.result);q.onerror=()=>res(null)}}catch{res(null)}})}
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const S=()=>st[tab]||(st[tab]={}),save=()=>{set("st",st);set("cfg",cfg)};
+const find=v=>{v=(v||"").toUpperCase().split("/")[0].trim();return DB.get(v)||(v.length==3?[...DB.values()].find(a=>a.iata===v):null)};
+
+const TABS={tko:["TKO Dispatch","TAKEOFF"],ldd:["LDG Dispatch","LANDING DISPATCH"],lde:["LDG Enroute","LANDING ENROUTE"],wb:["WGT & Balance","WEIGHT & BALANCE"]};
+function field(k,label,opts,o={}){let v=S()[k]??"";if(k=="arpt"){const a=find(v);if(a)v=a.icao+(a.iata?" / "+a.iata:"")}else if(v!==""&&FMT[k]&&tab!="wb")v=FMT[k](v);const cls="f"+(o.r?" r":"")+(o.w?" w":"");let c;
+ if(opts)c=`<select data-k="${k}" ${o.off?"disabled":""}><option value="">${o.ph||""}</option>${opts.map(x=>{const[val,t]=Array.isArray(x)?x:[x,x];return`<option value="${esc(val)}" ${val==v?"selected":""}>${esc(t)}</option>`}).join("")}</select>`;
+ else c=`<input data-k="${k}" value="${esc(v)}" placeholder="${o.ph||""}" ${o.mode?`inputmode="${o.mode}"`:""} ${o.list?`list="${o.list}"`:""} ${o.off?"disabled":""} autocomplete="off">`;
+ if(NUM.includes(k))c=c.replace("<input ",'<input data-num readonly inputmode="none" ');
+ if(opts&&!v)c=c.replace("<select ",'<select class="empty" ');
+ c=`<div class="fw">${c}<small id="h-${k}"></small></div>`;
+ const l=`<span>${label}</span>`;return`<label class="${cls}">${o.r?c+l:l+c}</label>`}
+
+const FMT={wind:v=>v+" KT",oat:v=>v+" C",qnh:v=>+v<50?v+" IN HG":(+v).toFixed(1)+" HPa",wt:v=>v+" KG"};
+const NUM=["wind","oat","qnh","wt","atm","add","dow","dcg","z1","z2","z3","fh","ah","fuel","trip"];
+const FT=()=>(cfg.unit||"ft")=="ft",dist=m=>Math.round(FT()?m/.3048:m)+(FT()?" FT":" M");
+function windComp(w,hdg){const m=/^\s*(\d{1,3})\s*\/\s*(\d{1,2})\s*$/.exec(w||"");if(!m||+m[1]>360)return null;const a=(m[1]-hdg)*Math.PI/180;return{head:+m[2]*Math.cos(a),cross:+m[2]*Math.sin(a)}}
+function hints(){const s=S(),r=find(s.arpt)?.rw.find(r=>r.id==s.rwy),h=(k,t)=>{const e=$("#h-"+k);if(e)e.textContent=t};
+  const w=r&&windComp(s.wind,r.hdg);h("wind",w?`${Math.abs(Math.round(w.head))} ${w.head<-.5?"TW":"HW"}/${Math.abs(Math.round(w.cross))} XW KT`:"");
+ const t=parseFloat(s.oat);h("oat",isNaN(t)?"":Math.round(t*9/5+32)+" F");
+ const q=parseFloat(s.qnh);h("qnh",q>25&&q<32?Math.round(q*33.8639)+" HPa":q>900?(q/33.8639).toFixed(2)+" IN HG":"")}
+function render(){
+ $("main").insertBefore($("#bar"),$("#out"));
+ $("#title").textContent="PERFORMANCE - "+TABS[tab][1];$("#pname").textContent=cfg.ac;
+ $("nav").innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-t="${k}" class="${k==tab?"on":""}">${v[0]}</button>`).join("");
+ $("#out").innerHTML="";last="";
+ if(tab=="wb"){$("#bar").hidden=false;renderWB();return}
+ if(tab!="tko"){const d={rev:"2",flap:"30",pack:"ON",ai:"OFF"};if(tab=="lde")Object.assign(d,{brk:"AUTOBRAKE 2",nnc:"NONE",add:"0"});for(const k in d)S()[k]??=d[k]}
+ const s=S(),a=find(s.arpt),rw=a?.rw.find(r=>r.id==s.rwy),A=AC[cfg.ac],t=tab=="tko";
+ let L=field("arpt","ARPT",null,{ph:"ARPT SEARCH",list:"apl"})+`<datalist id="apl"></datalist>`
+ +field("rwy","RWY",a?a.rw.map(r=>r.id):[],{ph:"RUNWAYS",off:!a});
+ if(t)L+=field("intx","INTX",[["0","FULL"],...[150,300,500,750,1000].map(m=>[String(m),`FULL −${m} m`])],{ph:"INTX LIST",off:!rw});
+ else L+=`<div class="blank"></div>`;
+ L+=field("cond","COND",t?["DRY","WET",["CONT","CONTAMINATED"]]:tab=="ldd"?["DRY","WET"]:[["6","DRY"],["5","GOOD"],["4","GOOD-MEDIUM"],["3","MEDIUM"],["2","MEDIUM-POOR"],["1","POOR"]],{ph:"CONDITION"})
+ +field("wind","WIND",null,{ph:"270/10"})+field("oat","OAT",null,{ph:"°C",mode:"text"})+field("qnh","QNH",null,{ph:"hPa / inHg",mode:"decimal"});
+ let R;
+ if(t)R=field("rtg","RTG",Object.keys(A.rtg),{r:1,ph:"THRUST RTG"})+field("atm","ATM",null,{r:1,ph:"AUTO / °C"})
+  +field("flap","FLAP",["1","5","10","15","25"],{r:1,ph:"FLAP CONFIG"})+field("pack","A/C",[["ON","PACKS ON"],["OFF","PACKS OFF"]],{r:1,ph:"A/C CONFIG"})
+  +field("ai","A/I",[["OFF","OFF"],["ENG","ENGINE"],["ALL","ENG + WING"]],{r:1,ph:"A/I CONFIG"});
+ else{R=field("rev","REV",[["2","ALL OP"],["1","ONE INOP"],["0","NONE"]],{r:1,ph:"REVERSE"})+field("flap","FLAP",["15","30","40"],{r:1,ph:"FLAP CONFIG"})
+  +field("pack","A/C",["ON","OFF"],{r:1,ph:"A/C CONFIG"})+field("ai","A/I",[["OFF","OFF"],["ENG","ENGINE"],["ALL","ENG + WING"]],{r:1,ph:"A/I CONFIG"});
+  if(tab=="lde")R+=`<div class="blank"></div>`+field("brk","BRKS",["MAX MANUAL","AUTOBRAKE MAX","AUTOBRAKE 3","AUTOBRAKE 2","AUTOBRAKE 1"],{r:1,ph:"BRAKING"})+field("nnc","NNC",["NONE","ANTISKID INOP","NON-NORMAL FLAPS"],{r:1,ph:"NONE"})}
+ const W=field("wt",t?"Takeoff Weight:":"LANDING WT:",null,{ph:"KG",mode:"numeric",w:1})+(tab=="lde"?field("add","VREF ADD:",null,{ph:"0",mode:"numeric",w:1}):"");
+ const ga=t?"":`<div class="ga"><span style="color:#c3d0d6">Go-Around Procedure:</span>&nbsp; DO NOT USE FOR FLIGHT - Notional Data Only<button class="calc2">Calculate</button></div>`;
+ const tg=t?"":`<label class="tg"><b>NOT FOR/FLIGHT</b><span>Rwy Graphic</span><input type="checkbox" id="gfx" ${cfg.graphic===false?"":"checked"}></label>`;
+ const land=innerWidth>innerHeight,bar=$("#bar");
+ $("#page").before(bar);$("#out").before(bar);bar.hidden=!t;
+ $("#page").innerHTML=`<div class="form"><div class="col">${L}${land?"":W}</div><div class="col">${R}</div>${land?`<div class="side"><div class="wts">${W}</div>${ga}${tg?`<div style="margin-top:auto">${tg}</div>`:""}</div>`:""}</div>${land?"":ga+tg}`;
+ if(land&&t){$(".side").append(bar)}
+ suggest(s.arpt);hints()}
+function auto(){if(tab!="ldd"&&tab!="lde")return;try{landing()}catch(e){last="";$("#out").innerHTML=`<p style="color:#7e8791;padding:.6rem 0">${esc(e.message||e)}</p>`}}
+function suggest(q){const el=$("#apl");if(!el)return;q=(q||"").toUpperCase();const r=[];for(const a of DB.values()){if(!q||a.icao.startsWith(q)||a.iata?.startsWith(q)||a.name.toUpperCase().includes(q))r.push(a);if(r.length>=30)break}el.innerHTML=r.map(a=>`<option value="${a.icao}">${esc(a.iata||"")} ${esc(a.name)}</option>`).join("")}
+
+// ---------- MODELO APROXIMADO (no son datos del fabricante) ----------
+function env(){const s=S(),a=find(s.arpt);if(!a)throw"Selecciona un aeropuerto";const r=a.rw.find(r=>r.id==s.rwy);if(!r)throw"Selecciona una pista";
+ const m=/^\s*(\d{1,3})\s*\/\s*(\d{1,2})\s*$/.exec(s.wind||"");if(!m||+m[1]>360)throw"Viento en formato 270/10";
+ const oat=Number(String(s.oat??"").replace(",","."));if(!s.oat||!(oat>=-50&&oat<=55))throw"OAT entre -50 y 55 °C";
+ let q=Number(String(s.qnh??"").replace(",","."));if(q>25&&q<32)q*=33.8639;if(!(q>=940&&q<=1060))throw"QNH no válido";
+ const wt=Number(s.wt);if(!(wt>=40000&&wt<=90000))throw"Peso entre 40000 y 90000 kg";
+ if(!s.cond)throw"Selecciona la condición de pista";if(!s.flap)throw"Selecciona flaps";
+ const ang=(m[1]-r.hdg)*Math.PI/180,head=+m[2]*Math.cos(ang),cross=+m[2]*Math.sin(ang),pa=r.elev+(1013.25-q)*27.3;
+ if(head< -15)throw"Viento en cola superior a 15 kt";
+ const sigma=Math.pow(1-6.8756e-6*pa,5.2559)*288.15/(273.15+oat);
+ return{s,a,r,wt,oat,q,pa,head,cross,sigma,isa:15-1.98*pa/1000}}
+const windF=h=>h>=0?1-.006*h:1-.022*h;
+function toCalc(e,T,K){const{s,wt,pa,r}=e,A=AC[cfg.ac],flat=e.isa+15;
+ const sig=Math.pow(1-6.8756e-6*pa,5.2559)*288.15/(273.15+T);
+ const lapse=1-.008*Math.max(0,T-flat),thr=K/26*lapse;
+ const ff={1:1.07,5:1,10:.96,15:.93,25:.9}[s.flap];
+ const dist=2300*Math.pow(wt/79015,2)*Math.pow(thr,-1.3)/sig*ff*windF(e.head)*(1+.06*r.slope)*(s.cond=="CONT"?1.22:1)*(s.pack=="OFF"?.99:1)*(s.ai=="ALL"?1.03:1);
+ const climb=81000*Math.pow(K/26,.8)*(1-.025*Math.max(0,pa)/1000)*(1-.007*Math.max(0,T-flat))*(1-.004*(s.flap-5))+(s.pack=="OFF"?1000:0)-(s.ai=="ALL"?1500:s.ai=="ENG"?200:0)+(A.mtow-79015)*.5;
+ return{dist,climb}}
+function pen(){return(st.pen||[]).reduce((n,p)=>n+(+p.kg||0),0)}
+function takeoff(){const e=env(),s=e.s,A=AC[cfg.ac];for(const k of["rtg","pack","ai"])if(!s[k])throw"Completa RTG, A/C y A/I";
+ if(s.ai!="OFF"&&e.oat>10)throw"Anti-ice seleccionado con OAT > 10 °C: revisa";
+ const K=A.rtg[s.rtg],avail=e.r.len-(+s.intx||0),ok=T=>{const c=toCalc(e,T,K);return c.dist<=avail&&e.wt<=Math.min(c.climb,A.mtow)-pen()};
+ let T=e.oat,assumed=null;const canFlex=s.cond!="CONT"&&ok(e.oat);
+ const man=String(s.atm||"").trim().toUpperCase();
+ if(man&&man!="AUTO"){const v=+man;if(!(v>e.oat&&v<=70))throw"ATM debe ser mayor que OAT y ≤ 70";if(!canFlex||!ok(v))throw"ATM no permitido: excede límites";T=assumed=v}
+ else if(canFlex){for(let t=Math.ceil(Math.max(e.oat+1,e.isa+16));t<=65&&ok(t);t++)assumed=t;if(assumed)T=assumed}
+ const c=toCalc(e,T,K),lim=Math.min(c.climb,A.mtow)-pen();
+ let field=e.wt;while(field>40000&&toCalc({...e,wt:field},T,K).dist>avail)field-=100;while(field<95000&&toCalc({...e,wt:field+100},T,K).dist<=avail)field+=100;
+ const vr=Math.round(147*Math.sqrt(e.wt/70000)*{1:1.04,5:1,10:.98,15:.965,25:.95}[s.flap]),v1=vr-(s.cond=="DRY"?3:s.cond=="WET"?8:14),v2=vr+7;
+ const n1=Math.min(104,(87+(K-22)*1.1+e.pa/1000*.9+.17*Math.min(T,e.isa+15)-(assumed?.2*Math.max(0,T-e.isa-15):0)));
+ const good=ok(T),cg=st.cg;
+ show(good?"TAKEOFF PERMITIDO":"NO DESPEGAR: excede "+(c.dist>avail?"longitud de pista":"límite de peso"),good,[
+ ["V1 (kt)",good?v1:"—"],["VR (kt)",good?vr:"—"],["V2 (kt)",good?v2:"—"],["N1 aprox %",good?n1.toFixed(1):"—"],["Thrust",s.rtg+(assumed?" ATM":" FULL")],["Assumed temp",assumed?assumed+" °C":"—"],["Flaps",s.flap],["Stab trim",cg?Math.max(3,Math.min(7.5,8.6-.16*cg)).toFixed(1):"ver W&B"],
+ ["Pista requerida",dist(c.dist)],["Disponible",dist(avail)],["Margen",dist(avail-c.dist)],["Límite pista",field>A.mtow?"> MTOW":field+" kg"],["Límite subida",Math.round(c.climb)+" kg"],["MTOW",A.mtow+" kg"]],e)}
+const vref=(w,f)=>Math.round({15:156,30:147,40:141}[f]*Math.sqrt(w/65000));
+function landing(){const e=env(),s=e.s,A=AC[cfg.ac],en=tab=="lde";if(en&&(!s.brk||!s.rev))throw"Selecciona frenado y reversa";
+ const vr=vref(e.wt,s.flap),add=en?(+s.add||0):0;if(!(add>=0&&add<=20))throw"VAPP+ entre 0 y 20 kt";
+ let d=950*(e.wt/65000)/e.sigma*{15:1.12,30:1,40:.93}[s.flap]*windF(e.head)*(1-.08*e.r.slope);
+ let req,actual=null;
+ if(en){const rc={6:1,5:1.3,4:1.45,3:1.65,2:2,1:2.5}[s.cond],bk={"MAX MANUAL":1,"AUTOBRAKE MAX":1.18,"AUTOBRAKE 3":1.45,"AUTOBRAKE 2":1.7,"AUTOBRAKE 1":1.9}[s.brk];
+  actual=d*Math.max(rc,bk)*(1+add*.012)*(1+(2-s.rev)*(s.cond<6?.08:.02))*({"ANTISKID INOP":1.5,"NON-NORMAL FLAPS":1.4}[s.nnc]||1);req=actual*1.15}
+ else{actual=d*(s.cond=="WET"?1.15:1);req=d/.6*(s.cond=="WET"?1.15:1)}
+ const clim=(A.mlw+7000)*(1-.022*Math.max(0,e.pa)/1000)*(1-.006*Math.max(0,e.oat-e.isa-15))-(s.ai=="ALL"?1500:0);
+ const lw=Math.min(A.mlw,clim)-pen(),fits=req<=e.r.len,good=fits&&e.wt<=lw;
+ show(good?"LANDING PERMITIDO":"NO ATERRIZAR: excede "+(!fits?"longitud de pista":"límite de peso"),good,[
+ ["VREF (kt)",vr],...(en?[["VAPP (kt)",vr+add],["Stop point",dist(actual)],["Requerida +15%",dist(req)]]:[["Requerida (factorizada)",dist(req)]]),["LDA",dist(e.r.len)],["Margen",dist(e.r.len-req)],["Límite peso",Math.round(lw)+" kg"],["MLW",A.mlw+" kg"]],e,cfg.graphic===false?"":graphic(e,vr,actual,req,en))}
+function graphic(e,vr,actual,req,en){const L=e.r.len,stop=en?actual:req,over=stop>L||(en&&req>L),col=over?"#ff4d5e":"#16c976",u=FT()?"FT":"M",n=m=>Math.round(FT()?m/.3048:m);
+ const top=280+Math.min(1,stop/L)*1218,mid=top-46,end=Math.max(395,mid),tx=Math.min(top,1780),br=S().brk||"";
+ const label=en?br.replace("AUTOBRAKE","Autobrake").replace("MAX MANUAL","Max Manual").replace(" MAX"," Max"):"Factored",tag=en?(/\d/.exec(br)?.[0]||"MAX"):"REQ";
+ return`<svg class="rwy" viewBox="85 1027 2127 478" role="img" aria-label="Diagrama de frenada">
+ <text x="135" y="1076" style="font-size:42px;font-weight:600">${en?"Enroute":"Dispatch"} Landing Data for <tspan style="fill:#fff;font-weight:700">${esc(e.r.id)}</tspan>:<tspan dx="22" style="font-size:32px;font-weight:400">Vref${e.s.flap}</tspan><tspan dx="10" style="font-size:50px;font-weight:700;fill:#fff">${vr}</tspan><tspan dx="10" style="font-size:30px;font-weight:400">KT</tspan></text>
+ <text x="1385" y="1076" style="font-size:32px">LDA: <tspan style="fill:#fff;font-weight:700">${n(L)}</tspan> ${u}</text><path d="M135 1092H2162" stroke="#44474d" stroke-width="2"/>
+ <text x="${tx}" y="1137" style="font-size:33px">Stop Point<tspan dx="16" style="font-size:29px;fill:#7e8791">${label}</tspan></text>
+ <text x="${tx}" y="1192" style="font-size:50px;font-weight:700;fill:#fff">${n(stop)}<tspan dx="10" style="font-size:40px;font-weight:400">${u}</tspan></text>
+ <text x="${top}" y="1250" style="font-size:33px">${tag}</text>
+ <polygon points="280,1270 1498,1270 1406,1447 189,1447" fill="#202b34" stroke="#3f4f5e" stroke-width="3"/>
+ <path d="M${top} 1270L${top-92} 1447" stroke="${col}" stroke-width="2"/><rect x="${top-4}" y="1260" width="6" height="11" fill="${col}"/>
+ <path d="M234 1261L373 1358H${end}" fill="none" stroke="${col}" stroke-width="8"/><rect x="${end-4}" y="1348" width="8" height="21" fill="${col}"/>
+ <text transform="translate(172 1406) rotate(-62)" style="font-size:25px;fill:#7e8791">APPROACH</text></svg>`}
+function show(msg,good,cards,e,extra=""){cards.push(["Headwind/Tail",Math.round(e.head)+" kt"],["Crosswind",Math.abs(Math.round(e.cross))+" kt "+(e.cross>0?"R":"L")],["Press. alt",Math.round(e.pa)+" ft"]);
+ const notes=[st.notam?.[e.a.icao]&&"NOTAM: "+st.notam[e.a.icao],pen()&&`Penalización MEL/CDL: −${pen()} kg`,Math.abs(e.cross)>33&&"AVISO: viento cruzado elevado","Datos de pista: "+(e.a.src||"manual")+". Resultado aproximado, solo simulador."].filter(Boolean);
+ $("#out").innerHTML=extra?extra+(good?"":`<div class="msg bad">${msg}</div>`)+notes.slice(0,-1).map(n=>`<p>${esc(n)}</p>`).join(""):`<div class="msg ${good?"":"bad"}">${msg}</div><div class="cards">${cards.map(([a,b])=>`<div class="c">${a}<b>${b}</b></div>`).join("")}</div>${notes.map(n=>`<p style="margin-top:.5rem">${esc(n)}</p>`).join("")}`;
+ last=`SIM ONLY - ${TABS[tab][1]} ${cfg.ac}\n${e.a.icao} RWY ${e.r.id} ${e.s.wt} kg\n${msg}\n${cards.map(c=>c.join(": ")).join("\n")}`;if(tab=="tko")$("#out").scrollIntoView({behavior:"smooth"})}
+
+// ---------- PESO Y CENTRADO (brazos en pulgadas, aproximados) ----------
+const LEMAC=627.1,MAC=155.8;
+function renderWB(){const A=AC[cfg.ac],s=S();const d={dow:A.dow,dcg:20,z1:60,z2:66,z3:60,fh:1200,ah:1800,fuel:8000,trip:5000};for(const k in d)s[k]??=d[k];
+ const f=(k,l)=>field(k,l,null,{mode:"decimal"});
+ $("#page").innerHTML=`<div class="form wbg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="col">${f("dow","DOW kg")+f("dcg","DOW CG %MAC")+f("z1","Pax zona A")+f("z2","Pax zona B")+f("z3","Pax zona C")}</div><div class="col">${f("fh","Bodega FWD kg")+f("ah","Bodega AFT kg")+f("fuel","Fuel despegue kg")+f("trip","Trip fuel kg")}</div></div>`}
+function balance(){const A=AC[cfg.ac],s=S(),n=k=>{const v=Number(s[k]);if(s[k]===""||!(v>=0))throw"Revisa los campos de peso";return v};
+ const pax=n("z1")+n("z2")+n("z3"),cap=Math.ceil(A.pax/3);if(pax>A.pax||[n("z1"),n("z2"),n("z3")].some(v=>v>cap+3))throw`Máximo ${A.pax} pax (≈${cap} por zona)`;
+ if(n("fuel")>A.fuel)throw"Fuel supera la capacidad "+A.fuel+" kg";if(n("trip")>n("fuel"))throw"Trip fuel mayor que el fuel";if(n("fh")>3500||n("ah")>5000)throw"Bodega: máx FWD 3500 / AFT 5000 kg";
+ const k=+cfg.paxkg,dowM=n("dow")*(LEMAC+n("dcg")/100*MAC);
+ const zfw=n("dow")+pax*k+n("fh")+n("ah"),zm=dowM+k*(n("z1")*390+n("z2")*680+n("z3")*950)+n("fh")*400+n("ah")*900;
+ const fm=q=>{const w=Math.min(q,7800),c=q-w;return w*670+c*600};
+ const pt=(name,fuel,max)=>{const w=zfw+fuel,cg=((zm+fm(fuel))/w-LEMAC)/MAC*100;return{name,w,cg,max}};
+ const P=[pt("ZFW",0,A.mzfw),pt("TOW",n("fuel"),A.mtow),pt("LDW",n("fuel")-n("trip"),A.mlw)];
+ const E=[[8,40000],[8,60000],[14,A.mtow],[31,A.mtow],[36,62000],[33,40000]];
+ const inside=(x,y)=>E.reduce((c,[x1,y1],i)=>{const[x2,y2]=E[(i+1)%E.length];return(y1>y)!=(y2>y)&&x<(x2-x1)*(y-y1)/(y2-y1)+x1?!c:c},false);
+ const bad=P.filter(p=>p.w>p.max||!inside(p.cg,p.w));st.cg=+P[1].cg.toFixed(1);st.tko={...st.tko,wt:Math.round(P[1].w)};st.ldd={...st.ldd,wt:Math.round(P[2].w)};st.lde={...st.lde,wt:Math.round(P[2].w)};save();
+ const X=c=>50+c/40*530,Y=w=>320-(w-38000)/48000*300,col=["#ffd54a","#4ac3ff","#6ee787"];
+ let g="";for(let c=0;c<=40;c+=5)g+=`<path d="M${X(c)} 20V320" stroke="#333"/><text x="${X(c)-5}" y="335">${c}</text>`;for(let w=40;w<=85;w+=5)g+=`<path d="M50 ${Y(w*1000)}H580" stroke="#333"/><text x="22" y="${Y(w*1000)+4}">${w}t</text>`;
+ $("#out").innerHTML=`<div class="msg ${bad.length?"bad":""}">${bad.length?"FUERA DE LÍMITES: "+bad.map(p=>p.name).join(", "):"DENTRO DE LÍMITES · pesos enviados a TKO y LDG"}</div>
+ <div class="cards">${P.map(p=>`<div class="c">${p.name} · máx ${p.max}<b>${Math.round(p.w)} kg</b>CG ${p.cg.toFixed(1)} % MAC</div>`).join("")}<div class="c">Pax / carga<b>${pax}</b>${Math.round(zfw-n("dow"))} kg tráfico</div></div>
+ <svg viewBox="0 0 600 345">${g}<polygon points="${E.map(([c,w])=>X(c)+","+Y(w)).join(" ")}" fill="#007ac933" stroke="#007ac9" stroke-width="2"/>
+ ${P.map(p=>`<path d="M50 ${Y(p.max)}H580" stroke="${col[P.indexOf(p)]}" stroke-dasharray="4 5" opacity=".6"/>`).join("")}<polyline points="${P.map(p=>X(p.cg)+","+Y(p.w)).join(" ")}" fill="none" stroke="#fff"/>
+ ${P.map((p,i)=>`<circle cx="${X(p.cg)}" cy="${Y(p.w)}" r="5" fill="${col[i]}"/><text x="${X(p.cg)+8}" y="${Y(p.w)+4}">${p.name}</text>`).join("")}<text x="470" y="14">CG % MAC</text></svg><p>Envolvente simplificada, no certificada.</p>`;
+ last=`SIM ONLY - W&B ${cfg.ac}\n`+P.map(p=>`${p.name} ${Math.round(p.w)} kg CG ${p.cg.toFixed(1)}%`).join("\n")+(bad.length?"\nFUERA DE LIMITES":"");$("#out").scrollIntoView({behavior:"smooth"})}
+
+// ---------- IMPORTADOR OurAirports ----------
+function csv(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"')q=true;else if(h==','){r.push(c);c=""}else if(h=='\n'){r.push(c.replace(/\r$/,""));rows.push(r);r=[];c=""}else c+=h}if(c||r.length){r.push(c);rows.push(r)}const k=rows.shift();return rows.map(v=>Object.fromEntries(k.map((n,i)=>[n,v[i]])))}
+function build(ap,rw){const m=new Map;for(const a of ap)if(a.continent=="EU"&&/_airport$/.test(a.type))m.set(a.ident,{icao:a.icao_code||a.gps_code||a.ident,iata:a.iata_code,name:a.name,elev:+a.elevation_ft||0,rw:[],src:"OurAirports"});
+ for(const r of rw){const a=m.get(r.airport_ident);if(!a||r.closed=="1"||!+r.length_ft)continue;for(const[p,o]of[["le","he"],["he","le"]]){const id=r[p+"_ident"];if(!id)continue;const el=r[p+"_elevation_ft"],oe=r[o+"_elevation_ft"];
+   a.rw.push({id,len:Math.round((r.length_ft-(+r[p+"_displaced_threshold_ft"]||0))*.3048),hdg:+r[p+"_heading_degT"]||parseInt(id)*10||0,elev:el?+el:a.elev,slope:el&&oe?+(((oe-el)/r.length_ft)*100).toFixed(2):0})}}
+ return[...m.values()].filter(a=>a.rw.length)}
+
+// ---------- DIÁLOGOS ----------
+function dlg(html,onOk){const d=$("#dlg");d.innerHTML=html+`<div>${onOk?'<button id="ok">Guardar</button>':""}<button id="x">Cerrar</button></div>`;d.showModal();$("#x").onclick=()=>d.close();if(onOk)$("#ok").onclick=()=>{try{onOk();d.close();save();render()}catch(e){alert(e)}}}
+const inp=(id,l,v="")=>`<label>${l}<input id="${id}" value="${esc(v)}" ${["l","h","e","k","pk"].includes(id)?`inputmode="decimal"`:""}></label>`;
+const cur=()=>find(S().arpt)||find(st.tko?.arpt);
+const ACT={
+"ARPT Info"(){const a=cur();dlg(a?`<h3>${esc(a.icao)} ${esc(a.iata||"")} · ${esc(a.name)}</h3><p>Elev ${a.elev} ft · ${esc(a.src||"manual")}</p>${a.rw.map(r=>`<p>RWY ${esc(r.id)}: ${dist(r.len)} · HDG ${Math.round(r.hdg)}° · pend. ${r.slope}%</p>`).join("")}`:"<p>Selecciona primero un aeropuerto.</p>")},
+"Add Airport"(){dlg("<h3>Añadir / corregir pista</h3>"+inp("i","ICAO")+inp("n","Nombre")+inp("r","Pista (p. ej. 09)")+inp("l","Longitud m")+inp("h","Rumbo")+inp("e","Elevación ft",0),()=>{const v=k=>$("#"+k).value.trim(),i=v("i").toUpperCase();if(i.length<3||!v("r")||!(+v("l")>300))throw"Faltan ICAO, pista o longitud";const old=find(i),a=old?structuredClone(old):{icao:i,name:v("n")||i,elev:+v("e"),rw:[]};a.src="manual";const id=v("r").toUpperCase();a.rw=a.rw.filter(r=>r.id!=id);a.rw.push({id,len:+v("l"),hdg:+v("h")||parseInt(id)*10,elev:+v("e")||a.elev,slope:0});custom=custom.filter(x=>x.icao!=a.icao).concat(a);set("custom",custom);index()})},
+"NOTAM"(){const a=cur();if(!a)return dlg("<p>Selecciona primero un aeropuerto.</p>");st.notam??={};dlg(`<h3>NOTAM ${a.icao}</h3><p>Nota de texto. Para acortar la pista usa INTX o Add Airport.</p><textarea id="t" rows="5">${esc(st.notam[a.icao])}</textarea>`,()=>st.notam[a.icao]=$("#t").value)},
+"MEL"(){penDlg("MEL")},"CDL"(){penDlg("CDL")},
+"Send Output"(){if(!last)return dlg("<p>Calcula primero.</p>");if(navigator.share)navigator.share({text:last}).catch(()=>{});else dlg(`<textarea rows="14" readonly>${esc(last)}</textarea>`)}};
+function penDlg(t){st.pen??=[];const p=st.pen.find(x=>x.t==t)||{};dlg(`<h3>${t}</h3><p>Introduce a mano la penalización (reduce el peso límite).</p>`+inp("d","Ítem",p.d)+inp("k","Penalización kg",p.kg),()=>{const kg=+$("#k").value||0;if(kg<0)throw"No puede ser negativa";st.pen=st.pen.filter(x=>x.t!=t);if(kg)st.pen.push({t,d:$("#d").value,kg})})}
+function settings(){dlg(`<h3>Ajustes</h3><label>Avión<select id="ac">${Object.keys(AC).map(k=>`<option ${k==cfg.ac?"selected":""}>${k}</option>`).join("")}</select></label>${inp("pk","Peso por pasajero kg",cfg.paxkg)}
+ <label>Unidades de pista<select id="un"><option value="ft">Pies (FT)</option><option value="m" ${FT()?"":"selected"}>Metros (M)</option></select></label><h3>Importar aeropuertos de Europa</h3><p>Elige airports.csv y runways.csv (ourairports.com/data).</p><input type="file" id="files" multiple accept=".csv"><p id="st">${imported.length?imported.length+" importados":"Sin importar: "+seed().length+" aeropuertos iniciales"}</p>`,()=>{const k=+$("#pk").value;if(!(k>30&&k<150))throw"Peso por pasajero no válido";if($("#ac").value!=cfg.ac){delete st.wb;delete st.cg;if(st.tko)delete st.tko.rtg}cfg.ac=$("#ac").value;cfg.unit=$("#un").value;cfg.paxkg=k});
+ $("#files").onchange=async ev=>{const o=$("#st");try{o.textContent="Importando…";let ap,rw;for(const f of ev.target.files){const d=csv(await f.text());if(d[0]&&"continent"in d[0])ap=d;if(d[0]&&"airport_ident"in d[0]&&"length_ft"in d[0])rw=d}if(!ap||!rw)throw"Selecciona los dos archivos a la vez";const r=build(ap,rw);if(!r.length)throw"No se encontraron aeropuertos";imported=r;index();const ok=await idb(r);o.textContent=r.length+" aeropuertos de Europa importados"+(ok?"":" (solo esta sesión)")}catch(e){o.textContent=e}}}
+
+$("#tools").innerHTML=Object.keys(ACT).map(k=>`<button>${k}</button>`).join("");
+$("#tools").onclick=e=>ACT[e.target.textContent]?.();
+$("#gear").onclick=settings;$("#menu").onclick=settings;
+$("nav").onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;render()}};
+$("#page").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;S()[k]=e.target.value;e.target.classList.toggle("empty",!e.target.value);hints();$("#out").innerHTML="";last="";if(k=="arpt")suggest(e.target.value);save()});
+$("#page").addEventListener("change",e=>{const k=e.target.dataset.k;if(k=="arpt"){const a=find(e.target.value),s=S();if(a)s.arpt=a.icao;delete s.rwy;delete s.intx;save();setTimeout(render)}if(k=="rwy"){delete S().intx;save();setTimeout(render)}});
+$("#page").addEventListener("change",e=>{if(e.target.id=="gfx"){cfg.graphic=e.target.checked;save();if(last)auto()}});
+function numpad(inp){const p=$("#pad"),k=inp.dataset.k;let v=String(S()[k]??""),fresh=true;
+ const extra=k=="wind"?"/":k=="oat"?"±":".";
+ const names={wind:"WIND  DIR/KT",oat:"OAT  °C",qnh:"QNH",wt:"WEIGHT  KG",atm:"ASSUMED TEMP  °C",add:"VREF ADD  KT"};
+ p.innerHTML=`<h4>${names[k]||k.toUpperCase()}</h4><output></output><div class="k">${["1","2","3","4","5","6","7","8","9",extra,"0","⌫"].map(c=>`<button data-c="${c}">${c}</button>`).join("")}<button data-c="C">C</button><button data-c="X" style="grid-column:span 2">Cancelar</button><button id="pok" data-c="OK">OK</button></div>`;
+ const o=p.querySelector("output");o.textContent=v;
+ const close=()=>{inp.classList.remove("act");p.classList.add("out");setTimeout(()=>{p.classList.remove("out");p.close()},150)};
+ const press=c=>{if(p.classList.contains("out"))return;if(c=="X")return close();if(c=="OK"){close();inp.value=v;inp.dispatchEvent(new Event("input",{bubbles:true}));if(v!==""&&FMT[k]&&tab!="wb")inp.value=FMT[k](v);return}
+  if(c=="C")v="";else if(c=="⌫")v=v.slice(0,-1);else if(c=="±")v=v.startsWith("-")?v.slice(1):"-"+(fresh?"":v);else{if(fresh)v="";if(v.length<8)v+=c}fresh=false;o.textContent=v};
+ p.onclick=e=>{const c=e.target.dataset.c;if(c)return press(c);if(e.target===p){const b=p.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)press("X")}};
+ p.oncancel=e=>{e.preventDefault();press("X")};
+ p.onkeydown=e=>{const c={Enter:"OK",Backspace:"⌫","-":"±"}[e.key]||e.key;if(/^[0-9./]$/.test(c)||["OK","⌫","±"].includes(c)){e.preventDefault();press(c)}};
+ p.classList.remove("out");p.showModal();inp.classList.add("act");place(p,inp)}
+// coloca el teclado junto al campo: derecha, izquierda, debajo o encima
+function place(p,inp){const f=inp.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,W=innerWidth,H=innerHeight,g=10,cl=(v,max)=>Math.max(8,Math.min(v,max-8));
+ let x,y=cl(f.top+f.height/2-h/2,H-h),o;
+ if(f.right+g+w<=W-8){x=f.right+g;o=`0 ${f.top+f.height/2-y}px`}
+ else if(f.left-g-w>=8){x=f.left-g-w;o=`100% ${f.top+f.height/2-y}px`}
+ else{x=cl(f.left+f.width/2-w/2,W-w);const below=f.bottom+g+h<=H-8;y=cl(below?f.bottom+g:f.top-g-h,H-h);o=`${f.left+f.width/2-x}px ${below?"0":"100%"}`}
+ p.style.left=x+"px";p.style.top=y+"px";p.style.transformOrigin=o}
+addEventListener("resize",()=>{const p=$("#pad");if(p.open){p.close();document.querySelector(".act")?.classList.remove("act")}});
+document.addEventListener("click",e=>{if(e.target.matches("input[data-num]")&&!e.target.disabled){e.preventDefault();numpad(e.target)}});
+$("#page").addEventListener("focusin",e=>{if(e.target.dataset.k=="arpt"){e.target.select();suggest("")}});
+$("#page").addEventListener("click",e=>{if(e.target.matches(".calc2"))$("#calc").click()});
+$("#calc").onclick=()=>{try{({tko:takeoff,ldd:landing,lde:landing,wb:balance})[tab]()}catch(e){last="";$("#out").innerHTML=`<div class="msg bad">${esc(e.message||e)}</div>`;$("#out").scrollIntoView()}};
+$("#clear").onclick=()=>{delete st[tab];save();render()};
+let wasLand=innerWidth>innerHeight;addEventListener("resize",()=>{const l=innerWidth>innerHeight;if(l!=wasLand){wasLand=l;render()}});
+index();render();idb().then(d=>{if(d){imported=d;index();render()}});
+if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
